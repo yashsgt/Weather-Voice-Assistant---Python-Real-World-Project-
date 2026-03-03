@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Voice Assistant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+        }
+
+        .card {
+            width: 500px;
+            padding: 45px;
+            border-radius: 24px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(30px);
+            text-align: center;
+            color: #f1f5f9;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 14px;
+            margin-bottom: 30px;
+            color: #cbd5e1;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 14px;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 14px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+            color: white;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(37,99,235,0.5);
+        }
+
+        .result {
+            margin-top: 25px;
+            font-size: 15px;
+            color: #93c5fd;
+        }
+
+        audio {
+            margin-top: 15px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>Weather Voice Assistant</h1>
+    <p>Enter any city name and get instant temperature with voice.</p>
+
+    <input type="text" id="cityInput" placeholder="Enter city name...">
+    <button onclick="getWeather()">Check Weather</button>
+
+    <div class="result" id="result"></div>
+    <audio id="audioPlayer" controls></audio>
+</div>
+
+<script>
+function getWeather() {
+    const city = document.getElementById("cityInput").value;
+    const result = document.getElementById("result");
+
+    if (!city.trim()) {
+        result.textContent = "Please enter a city name.";
+        return;
+    }
+
+    result.textContent = "Fetching weather...";
+
+    fetch("/weather", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "city=" + encodeURIComponent(city)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            result.textContent = data.error;
+        } else {
+            result.textContent = data.message;
+            const audio = document.getElementById("audioPlayer");
+            audio.src = data.audio + "?t=" + new Date().getTime();
+            audio.play();
+        }
+    })
+    .catch(() => {
+        result.textContent = "Something went wrong.";
+    });
+}
+</script>
+
+</body>
+</html>
